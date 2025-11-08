@@ -11,3 +11,4 @@ wheels/
 
 # Dev Files
 .outputs
+game_state.jsonl
