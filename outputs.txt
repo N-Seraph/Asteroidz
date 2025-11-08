@@ -229,3 +229,168 @@ And player.py:
 
         def draw(self, screen):
             pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
+
+Hey Boots, I've got an annoying output message:
+
+    Traceback (most recent call last):
+        File "/run/media/captjkeyes/BarnyardExtHDD/Git_Projects/Asteroidz/main.py", line 4, in <module>
+        from player import Player
+        File "/run/media/captjkeyes/BarnyardExtHDD/Git_Projects/Asteroidz/player.py", line 4, in <module>
+        from main import dt
+        File "/run/media/captjkeyes/BarnyardExtHDD/Git_Projects/Asteroidz/main.py", line 4, in <module>
+        from player import Player
+        ImportError: cannot import name 'Player' from 'player' (consider renaming '/run/media/captjkeyes/BarnyardExtHDD/Git_Projects/Asteroidz/player.py' if it has the same name as a library you intended to import)
+
+
+Both these methods from player.py use dt, which is only defined in main.py:
+
+    def rotate(self, dt):
+            self.rotation += PLAYER_TURN_SPEED * dt
+
+        def update(self, dt):
+            keys = pygame.key.get_pressed()
+
+            if keys[pygame.K_a]:
+                self.rotate(-dt)
+            if keys[pygame.K_h]:
+                self.rotate(dt)
+
+So in main.py, I have:
+
+    def main():
+        pygame.init()
+        screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        print("Starting Asteroids!")
+        print(f"Screen width: {SCREEN_WIDTH}")
+        print(f"Screen height: {SCREEN_HEIGHT}")
+
+        timer = pygame.time.Clock()
+        dt = 0
+
+        player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
+        while True:
+            log_state()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+        
+            screen.fill("black")
+            player.draw(screen)
+            player.update(dt)
+            pygame.display.flip()
+            dt = timer.tick(60) / 1000
+            #print(f"dt: {dt:.4f}")
+
+From what you just said, the following would be better:
+
+    while True:
+            log_state()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+        
+            screen.fill("black")
+            dt = timer.tick(60) / 1000
+            #print(f"dt: {dt:.4f}")
+            player.update(dt)
+            player.draw(screen)
+            pygame.display.flip()
+
+
+This is the current build:
+
+    while True:
+            log_state()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+        
+            dt = timer.tick(60) / 1000  #current frame's timestep
+            #print(f"dt: {dt:.4f}")     #frame counter, checks that frames are updating 
+        
+            player.update(dt)           #update game state
+            screen.fill("black")        #clear screen
+            player.draw(screen)         #render game
+            pygame.display.flip()       #present game
+
+Probably my last question for the day, but can you see any areas I can improve this code? And if not, would you mind explicating it? I do understand more or less, each piece, but I'd appreciate a thorough refresher.
+
+    def main():
+        pygame.init()
+        screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        print("Starting Asteroids!")
+        print(f"Screen width: {SCREEN_WIDTH}")
+        print(f"Screen height: {SCREEN_HEIGHT}")
+
+        timer = pygame.time.Clock()
+        dt = 0
+
+        updatable = pygame.sprite.Group()
+        drawable = pygame.sprite.Group()
+        Player.containers = (updatable, drawable)
+
+        player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
+        while True:
+            log_state()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+        
+            dt = timer.tick(60) / 1000      #current frame's timestep
+            #print(f"dt: {dt:.4f}")         #frame counter, checks that frames are updating 
+        
+            updatable.update(dt)            #update game state
+            screen.fill("black")            #clear screen
+            for i in drawable:
+                i.draw(screen)              #render sprites
+            pygame.display.flip()           #present game
+
+
+Current block, game screen registers the DASH keys for movement, isn't reading the ESCAPE key, the right corner x, or the quit option from the windows three circles:
+
+    running = True
+    while running:
+        log_state()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                running = False
+        
+        dt = timer.tick(FPS) / 1000     #current frame's timestep
+        #print(f"dt: {dt:.4f}")         #frame counter, checks that frames are updating 
+        
+        updatables.update(dt)           #update game state
+        screen.fill("black")            #clear screen
+        for sprite in drawables:
+            sprite.draw(screen)         #render sprites
+        pygame.display.flip()           #present game
+
+    pygame.quit()
+
+    Killing the terminal it launched from killed the window as well. I tried relaunching with the code edits, and had the same problem, killed the terminal again, and rewrote the code as follows, which now works correctly:
+
+        while True:
+            log_state()
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    return
+
+This is the update() method in player.py:
+    def update(self, dt):
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_a]:
+            self.rotate(-dt)
+        if keys[pygame.K_h]:
+            self.rotate(dt)
+        if keys[pygame.K_s]:
+            self.move(-dt)
+        if keys[pygame.K_d]:
+            self.move(dt)
