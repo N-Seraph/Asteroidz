@@ -1,30 +1,28 @@
 import pygame
-
-from pygame.locals import *
-
-from constants import *
-
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state
+from player import Player
 
 def main():
     pygame.init()
-
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-
     print("Starting Asteroids!")
-    print("Screen width: 1280")
-    print("Screen height: 720")
+    print(f"Screen width: {SCREEN_WIDTH}")
+    print(f"Screen height: {SCREEN_HEIGHT}")
 
     timer = pygame.time.Clock()
     dt = 0
 
+    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
     while True:
         log_state()
-
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
-        pygame.Surface.fill(screen, "black")
+        
+        screen.fill("black")
+        player.draw(screen)
         pygame.display.flip()
         dt = timer.tick(60) / 1000
         #print(f"dt: {dt:.4f}")

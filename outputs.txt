@@ -20,3 +20,212 @@ def main():
     print("Starting Asteroids!")
     print("Screen width: 1280")
     print("Screen height: 720")
+
+
+
+Hey Boots, I've got a problem with the JSON function from 2.2. When I run the test for this assignment, it gives me this output, can you help me parse it?
+    │ Running: jq -s '.[0].screen_size' game_state.jsonl │
+╰┬───────────────────────────────────────────────────╯
+ ├─  ?  Expect exit code 0
+ ├─  ?  Expect stdout to contain all of:
+ │       - '1280'                       
+ │       - '720'                        
+
+ > Command exit code: 2
+ > Command stdout:
+
+jq: error: Could not open file game_state.jsonl: No such file or directory
+null
+
+
+So inside the while loop, but before the for block?
+def main():
+    pygame.init()
+
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+
+    print("Starting Asteroids!")
+    print("Screen width: 1280")
+    print("Screen height: 720")
+
+    timer = pygame.time.Clock()
+    dt = 0
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return
+        pygame.Surface.fill(screen, "black")
+        pygame.display.flip()
+        dt = timer.tick(60) / 1000
+        #print(f"dt: {dt:.4f}")
+
+
+Same problem, code reads as thus:
+
+while True:
+        log_state()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return
+        pygame.Surface.fill(screen, "black")
+        pygame.display.flip()
+        dt = timer.tick(60) / 1000
+        #print(f"dt: {dt:.4f}")
+
+Output is this:
+
+╭────────────────────────────────────────────────────╮
+│ Running: jq -s '.[0].screen_size' game_state.jsonl │
+╰┬───────────────────────────────────────────────────╯
+ ├─  ?  Expect exit code 0
+ ├─  ?  Expect stdout to contain all of:
+ │       - '1280'                       
+ │       - '720'                        
+
+ > Command exit code: 2
+ > Command stdout:
+
+jq: error: Could not open file game_state.jsonl: No such file or directory
+null
+
+
+Hey Boots, would you mind looking over my main.py and player.py? Everything works, I'm just wondering if there are any tweaks that could be made?
+
+Main.py:
+
+    import pygame
+
+    from pygame.locals import *
+
+    from constants import *
+
+    from logger import log_state
+
+    from player import *
+
+        def main():
+            pygame.init()
+
+            screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+
+            print("Starting Asteroids!")
+            print("Screen width: 1280")
+            print("Screen height: 720")
+
+            timer = pygame.time.Clock()
+            dt = 0
+
+            #player
+            PLAYER_X = (SCREEN_WIDTH / 2)
+            PLAYER_Y = (SCREEN_HEIGHT / 2)
+            Ship = Player(PLAYER_X, PLAYER_Y, PLAYER_RADIUS, 0)
+
+            while True:
+                log_state()
+
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        return
+                pygame.Surface.fill(screen, "black")
+                Ship.draw(screen)
+                pygame.display.flip()
+                dt = timer.tick(60) / 1000
+                #print(f"dt: {dt:.4f}")
+
+
+        if __name__ == "__main__":
+            main()
+
+And this is player.py:
+
+    import pygame
+
+    from circleshape import CircleShape
+
+    from constants import *
+
+    from main import main
+
+    class Player(CircleShape):
+        def __init__(self, x, y, PLAYER_RADIUS, rotation):
+            super().__init__(x, y, PLAYER_RADIUS)
+            self.rotation = 0
+
+    
+        def triangle(self):
+            forward = pygame.Vector2(0, 1).rotate(self.rotation)
+            right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
+            a = self.position + forward * self.radius
+            b = self.position - forward * self.radius - right
+            c = self.position - forward * self.radius + right
+            return [a, b, c]
+    
+
+        def draw(self, screen):
+            pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
+
+
+Ok, they look as follows, and passed the tests.
+
+main.py:
+
+    import pygame
+    from pygame.locals import *
+    from constants import SCREEN_WIDTH, SCREEN_HEIGHT
+    from logger import log_state
+    from player import Player
+
+    def main():
+        pygame.init()
+        screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        print("Starting Asteroids!")
+        print("Screen width: 1280")
+        print("Screen height: 720")
+
+        timer = pygame.time.Clock()
+        dt = 0
+
+        player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
+        while True:
+            log_state()
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+        
+            screen.fill("black")
+            player.draw(screen)
+            pygame.display.flip()
+            dt = timer.tick(60) / 1000
+            #print(f"dt: {dt:.4f}")
+
+
+    if __name__ == "__main__":
+        main()
+
+And player.py:
+
+    import pygame
+    from circleshape import CircleShape
+    from constants import PLAYER_RADIUS, LINE_WIDTH
+
+    class Player(CircleShape):
+        def __init__(self, x, y):
+            super().__init__(x, y, PLAYER_RADIUS)
+            self.rotation = 0
+
+    
+        def triangle(self):
+            forward = pygame.Vector2(0, 1).rotate(self.rotation)
+            right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
+            a = self.position + forward * self.radius
+            b = self.position - forward * self.radius - right
+            c = self.position - forward * self.radius + right
+            return [a, b, c]
+    
+
+        def draw(self, screen):
+            pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
