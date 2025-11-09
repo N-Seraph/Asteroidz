@@ -1,6 +1,7 @@
 import pygame
+import sys
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS
-from logger import log_state
+from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
@@ -26,7 +27,6 @@ def main():
 
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
-    log_state()
 
     while True:
         log_state()
@@ -37,14 +37,23 @@ def main():
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 return
         
-        dt = timer.tick(FPS) / 1000     #current frame's timestep
-        #print(f"dt: {dt:.4f}")         #frame counter, checks that frames are updating 
+        dt = timer.tick(FPS) / 1000                         #current frame's timestep
+        #print(f"dt: {dt:.4f}")                             #frame counter, checks that frames are updating 
         
-        updatable.update(dt)           #update game state
-        screen.fill("black")            #clear screen
-        for sprite in drawable:
-            sprite.draw(screen)         #render sprites
-        pygame.display.flip()           #present game
+        updatable.update(dt)                                #update game state
+
+        for asteroid in asteroids:                          #collision logic
+            if asteroid.collides_with(player) == True:
+                log_event("player_hit")
+                print("Game Over!")
+                sys.exit()
+
+        screen.fill("black")                                #clear screen
+
+        for sprite in drawable:                             #render sprites
+            sprite.draw(screen)
+
+        pygame.display.flip()                               #present game
 
     pygame.quit()
 
