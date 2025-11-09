@@ -37,12 +37,13 @@ def log_state():
     if frame_back is None:
         return
 
-    local_vars = frame_back.f_locals.copy()
+    scope = frame_back.f_globals.copy()
+    scope.update(frame_back.f_locals)
 
     screen_size = []
     game_state = {}
 
-    for key, value in local_vars.items():
+    for key, value in scope.items():
         if "pygame" in str(type(value)) and hasattr(value, "get_size"):
             screen_size = value.get_size()
 

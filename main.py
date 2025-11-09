@@ -2,6 +2,13 @@ import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS
 from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
+
+
+updatable = pygame.sprite.Group()
+drawable = pygame.sprite.Group()
+asteroids = pygame.sprite.Group()
 
 def main():
     pygame.init()
@@ -13,11 +20,13 @@ def main():
     timer = pygame.time.Clock()
     dt = 0
 
-    updatables = pygame.sprite.Group()
-    drawables = pygame.sprite.Group()
-    Player.containers = (updatables, drawables)
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable,)
 
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    asteroid_field = AsteroidField()
+    log_state()
 
     while True:
         log_state()
@@ -31,9 +40,9 @@ def main():
         dt = timer.tick(FPS) / 1000     #current frame's timestep
         #print(f"dt: {dt:.4f}")         #frame counter, checks that frames are updating 
         
-        updatables.update(dt)           #update game state
+        updatable.update(dt)           #update game state
         screen.fill("black")            #clear screen
-        for sprite in drawables:
+        for sprite in drawable:
             sprite.draw(screen)         #render sprites
         pygame.display.flip()           #present game
 
