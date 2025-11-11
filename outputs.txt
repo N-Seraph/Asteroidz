@@ -394,3 +394,66 @@ This is the update() method in player.py:
             self.move(-dt)
         if keys[pygame.K_d]:
             self.move(dt)
+
+So, as best I understand it, my following code covers steps 1-3, but I'm not sure how to achieve 4 and 5.
+
+    def shoot(self):
+        Shot(self.position, SHOT_RADIUS)
+        Shot.velocity = pygame.Vector2(0, 1)
+        Shot.rotate = self.rotation
+
+I looked at the def move() method for the player, and tried to template shoot() off of it, any pointers?
+
+    def shoot(self):
+        bullet = Shot(self.position, SHOT_RADIUS)
+        bullet_vector = pygame.Vector2(0, 1)
+        rotated_vector = bullet_vector.rotate(self.rotation)
+        rotated_with_speed_vector = rotated_vector * PLAYER_SHOOT_SPEED
+        bullet.position += rotated_with_speed_vector
+
+Is that not what this one is doing?
+
+    rotated_with_speed_vector = rotated_vector * PLAYER_SHOOT_SPEED
+
+
+def shoot() from player.py:
+
+    def shoot(self):
+        bullet = Shot(self.position, SHOT_RADIUS)
+        bullet_vector = pygame.Vector2(0, 1)
+        rotated_vector = bullet_vector.rotate(self.rotation)
+        rotated_with_speed_vector = rotated_vector * PLAYER_SHOOT_SPEED
+        bullet.velocity = rotated_with_speed_vector
+        self.position += rotated_with_speed_vector
+
+relevant lines from main.py:
+
+    import pygame
+    import sys
+    from constants import SCREEN_WIDTH, SCREEN_HEIGHT, FPS
+    from logger import log_state, log_event
+    from player import Player
+    from asteroid import Asteroid
+    from asteroidfield import AsteroidField
+    from shot import Shot
+
+
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
+
+    def main():
+        pygame.init()
+        screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        print("Starting Asteroids!")
+        print(f"Screen width: {SCREEN_WIDTH}")
+        print(f"Screen height: {SCREEN_HEIGHT}")
+
+        timer = pygame.time.Clock()
+        dt = 0
+
+        Player.containers = (updatable, drawable)
+        Asteroid.containers = (asteroids, updatable, drawable)
+        AsteroidField.containers = (updatable,)
+        Shot.constants = (shots, updateable, drawable)
