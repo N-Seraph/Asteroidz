@@ -523,3 +523,21 @@ No, I meant editing the .shoot() method in player.py, I'll send it over for your
             rotated_with_speed_vector = rotated_vector * PLAYER_SHOOT_SPEED
             bullet.velocity = rotated_with_speed_vector
             self.cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
+
+
+Hey Boots, I've got everything for .split() working, but I was wondering if you could see any tweaks for it?
+
+    def split(self):
+        self.kill()
+        if self.radius <= ASTEROID_MIN_RADIUS:
+            return
+        else:
+            log_event("asteroid_split")
+            new_vector = random.uniform(20, 50)
+            asteroid_1_vector = self.velocity.rotate(new_vector)
+            asteroid_2_vector = self.velocity.rotate(-new_vector)
+            self.radius -= ASTEROID_MIN_RADIUS
+            asteroid_1 = Asteroid(*self.position, self.radius)
+            asteroid_2 = Asteroid(*self.position, self.radius)
+            asteroid_1.velocity = asteroid_1_vector * ASTEROID_SPLIT_SPEED_MULT
+            asteroid_2.velocity = asteroid_2_vector * ASTEROID_SPLIT_SPEED_MULT

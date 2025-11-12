@@ -54,7 +54,7 @@ def main():
                 if bullet.collides_with(asteroid) == True:
                     log_event("asteroid_shot")
                     pygame.sprite.Sprite.kill(bullet)
-                    pygame.sprite.Sprite.kill(asteroid)
+                    asteroid.split()
 
         screen.fill("black")                                #clear screen
 
